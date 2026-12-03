@@ -1,0 +1,7 @@
+{% macro summary(L) %}
+<dl class="kv"><dt>Route</dt><dd>{{L.origin_city}} &rarr; {{L.dest_city}}</dd>
+<dt>Pickup</dt><dd>{{L.pickup_start|dt}} &ndash; {{L.pickup_end|dt}}</dd><dt>Delivery</dt><dd>{{L.delivery_start|dt}} &ndash; {{L.delivery_end|dt}}</dd>
+<dt>Commodity</dt><dd>{{L.commodity}}{% if L.hazmat %} <span class="badge err">hazmat</span>{% endif %}</dd><dt>Weight</dt><dd>{{ '{:,}'.format(L.weight_lbs) }} lb</dd>
+<dt>Dimensions</dt><dd>{{L.length_ft or '-'}} &times; {{L.width_ft or '-'}} &times; {{L.height_ft or '-'}} ft (L&times;W&times;H)</dd>
+<dt>Equipment</dt><dd>{{L.equipment_type|eq}}</dd><dt>Notes</dt><dd>{{L.notes or '-'}}</dd></dl>
+{% endmacro %}

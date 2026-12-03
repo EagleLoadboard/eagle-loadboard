@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<p><a href="/board">&larr; All loads</a></p><h1>{{L.origin}} &rarr; {{L.destination}} <span class="badge">{{L.ref}}</span></h1>
+<div class="notice">{{ listing_notice }}</div>
+<div class="grid g2"><div class="card"><h2>Load</h2><dl class="kv"><dt>Equipment</dt><dd>{{L.equipment_type|eq}}</dd><dt>Pickup</dt><dd>{{L.pickup_date}}</dd><dt>Delivery</dt><dd>{{L.delivery_date or 'Flexible / ask shipper'}}</dd>
+<dt>Commodity</dt><dd>{{L.commodity}}</dd><dt>Weight</dt><dd>{{ '{:,}'.format(L.weight_lbs) }} lb</dd><dt>Deck length</dt><dd>{{ ('%g ft'|format(L.length_ft)) if L.length_ft else 'Ask shipper' }}</dd>
+<dt>Tarp / hazmat</dt><dd>{{ 'Tarp' if L.tarp else 'No tarp' }} / {{ 'HAZMAT' if L.hazmat else 'Not hazmat' }}</dd><dt>Target rate</dt><dd>{% include "_rate.html" %}</dd><dt>Notes</dt><dd>{{L.notes or '-'}}</dd></dl></div>
+<div class="card contact"><h2>Contact the shipper directly</h2><p><b>{{L.company}}</b></p><p>{{L.contact_name}}</p>
+<p><a class="btn" href="tel:{{L.contact_phone}}">Call {{L.contact_phone}}</a></p><p><a href="mailto:{{L.contact_email}}">{{L.contact_email}}</a></p>
+<p class="small mute">Rate, terms, paperwork and payment are between you and the shipper.</p></div></div>
+{% endblock %}

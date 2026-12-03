@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Eagle Load Board | Hotshot & partial flatbed loads, shipper-direct{% endblock %}{% block body %}
+<div class="hero"><h1>Hotshot &amp; partial flatbed loads, straight from the shipper</h1>
+<p style="max-width:760px;margin:0 0 10px">Eagle is a load board built for one niche. Shippers post hotshot and partial flatbed freight for free with their own phone and email. Registered carriers see the load and call or email the shipper directly. No middleman on the rate.</p>
+<p style="margin:0 0 16px"><a class="btn gold" href="/signup">Shippers: post a load free</a> &nbsp; <a class="btn ghost" href="/carrier/signup" style="background:#fff;color:var(--navy)">Carriers: sign up to see loads</a> &nbsp; <a href="/login" style="color:#fff">Sign in</a></p></div>
+<div class="notice" id="legal-notice"><b>Not a freight broker.</b> {{ listing_notice }} Eagle does not set, negotiate or collect rates, does not assign loads to carriers, and does not issue rate confirmations or freight invoices.</div>
+<div class="grid g2"><div class="card"><h2>What gets posted here</h2>
+<ul><li><b>Hotshot flatbed</b>: bumper-pull or gooseneck</li><li><b>Gooseneck flatbed up to 40 ft</b></li><li><b>Partial flatbed</b>: loads that share or need part of a deck</li><li><b>Step deck</b> at hotshot weight (up to {{ '{:,}'.format(hotshot_max_lbs) }} lb)</li></ul>
+<p class="small mute">Not a fit: dry vans, reefers, tankers, containers and full 53 ft truckloads. Keeping the board narrow keeps it useful.</p></div>
+<div class="card"><h2>How it works</h2><ol>
+<li><b>Shipper posts</b> lane, dates, weight, deck length and, if they want, a target rate, plus their direct phone and email.</li>
+<li><b>Carriers sign up</b> with company name, USDOT/MC, equipment and home base, then browse open loads.</li>
+<li><b>They talk directly.</b> The carrier calls or emails the shipper. Rate, terms, paperwork and payment are agreed between the two of them.</li>
+<li><b>Shipper marks it covered</b> so it drops off the board.</li></ol>
+<p class="small mute">Posting is free. Veteran-owned.</p></div></div>
+<div class="card"><h2>Recently posted lanes <span class="badge">{{ open_count }} open</span></h2>
+{% if teaser %}<table><tr><th>Lane</th><th>Equipment</th><th>Pickup</th><th class="r">Weight</th></tr>
+{% for t in teaser %}<tr><td class="lane">{{t.origin}} &rarr; {{t.destination}}</td><td>{{t.equipment_type|eq}}</td><td>{{t.pickup_date}}</td><td class="r">{{ '{:,}'.format(t.weight_lbs) }} lb</td></tr>{% endfor %}</table>
+<p class="small mute">Shipper contact details are shown to registered carriers only. <a href="/carrier/signup">Sign up free</a>.</p>
+{% else %}<p class="mute">No open loads right now. Shippers: <a href="/signup">post the first one</a>.</p>{% endif %}</div>
+{% if demo %}<div class="card"><h2>Local demo logins (password <code>{{demo_pw}}</code>)</h2><p class="small mute">Shown only when SEED_DEMO=1 (off in production). All data is fake.</p>
+<p><b>Carrier:</b> <code>{{carrier_email}}</code> &nbsp; <b>Staff:</b> <code>{{staff_email}}</code></p>{% for s in shippers %}<p style="margin:2px 0"><b>Shipper:</b> <code>{{s}}</code></p>{% endfor %}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Eagle Load Board{% endblock %}</title><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css"></head><body>
+<header class="top"><div class="brand"><a href="/" style="color:#fff">EAGLE <span>LOAD BOARD</span></a> {% if board_mode=='listing_only' %}<span class="badge gold" style="font-size:10px">HOTSHOT &amp; PARTIAL FLATBED</span>{% else %}<span class="badge gold" style="font-size:10px">PROTOTYPE</span>{% endif %}</div>
+<nav>{% if board_mode=='listing_only' %}{% if user and user.role=='staff' %}
+<a href="/staff/listings" class="{{ 'on' if '/staff/listings' in request.url.path }}">Admin</a>
+<a href="/board" class="{{ 'on' if request.url.path.startswith('/board') }}">Load board</a>
+<a href="/staff/outbox" class="{{ 'on' if '/outbox' in request.url.path }}">Outbox</a>
+<a href="/staff/audit" class="{{ 'on' if '/audit' in request.url.path }}">Audit log</a>
+{% elif user and user.role=='carrier' %}<a href="/board" class="on">Load board</a>
+{% elif user and user.role=='shipper' %}<a href="/shipper/listings" class="{{ 'on' if request.url.path=='/shipper/listings' }}">My loads</a><a href="/shipper/listings/new" class="{{ 'on' if request.url.path.endswith('/new') }}">Post a load</a>
+{% else %}<a href="/signup">Shippers: post free</a><a href="/carrier/signup">Carriers: find loads</a>{% endif %}
+{% elif user and user.role=='staff' %}
+<a href="/staff" class="{{ 'on' if request.url.path=='/staff' }}">Dashboard</a>
+<a href="/staff/approvals" class="{{ 'on' if '/approvals' in request.url.path }}">Approvals{% if nav_pending %} <span class="badge err">{{nav_pending}}</span>{% endif %}</a>
+<a href="/staff/loads" class="{{ 'on' if '/staff/loads' in request.url.path }}">Loads</a>
+<a href="/staff/dispatch" class="{{ 'on' if '/dispatch' in request.url.path }}">Dispatch</a>
+<a href="/staff/fleet" class="{{ 'on' if '/fleet' in request.url.path }}">Fleet &amp; ELD</a>
+<a href="/staff/rates" class="{{ 'on' if '/rates' in request.url.path }}">Rate model</a>
+<a href="/staff/payments" class="{{ 'on' if '/payments' in request.url.path }}">Payments</a>
+<a href="/staff/outbox" class="{{ 'on' if '/outbox' in request.url.path }}">Outbox</a>
+<a href="/staff/audit" class="{{ 'on' if '/audit' in request.url.path }}">Audit log</a>
+{% elif user %}<a href="/shipper" class="on">My loads</a><a href="/shipper/loads/new">New load</a>{% endif %}</nav>
+<div class="who">{% if board_mode=='listing_only' %}<span class="badge blue">LISTING BOARD &middot; NOT A BROKER</span>{% else %}<span class="badge {{ 'ok' if mode=='LEASED_ON' else 'warn' }}">{{ mode }}</span>{% endif %}
+{% if user %}{{ user.name }} ({{ user.role }})<form method="post" action="/logout" style="margin:0"><button class="ghost" style="padding:4px 10px">Sign out</button></form>
+{% else %}<a href="/login" style="color:#fff">Sign in</a>{% endif %}</div></header>
+<main>{% for k,m in flashes %}<div class="flash {{ 'err' if k=='err' else '' }}">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main>{% if board_mode=='listing_only' %}<footer class="legal"><b>Legal notice:</b> {{ listing_notice }} Eagle does not arrange, negotiate, price, assign, book or pay for transportation, and does not verify carrier authority, insurance or safety; check FMCSA records before you book. <a href="/terms">Board terms</a></footer>{% endif %}<script src="/static/vendor/leaflet/leaflet.js"></script><script src="/static/map.js"></script></body></html>

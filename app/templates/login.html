@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<div class="grid g2"><div class="card"><h1>Sign in</h1><form method="post" action="/login">
+<label>Email</label><input name="email" type="email" required><label>Password</label><input name="password" type="password" required>
+<p><button>Sign in</button> &nbsp; <a href="/signup">New shipper? Sign up</a>{% if board_mode=='listing_only' %} &nbsp; <a href="/carrier/signup">New carrier? Sign up</a>{% endif %}</p></form>
+{% if board_mode!='listing_only' %}<p class="small mute">Demo auth only: local accounts, no external identity provider.</p>{% endif %}</div>
+{% if demo %}<div class="card"><h2>Demo accounts (password <code>{{demo_pw}}</code>)</h2><p>Staff: <code>{{staff_email}}</code></p><p>Driver (phone view at /driver): <code>{{driver_email}}</code></p>{% for s in shippers %}<p>Shipper: <code>{{s}}</code></p>{% endfor %}{% if board_mode=='listing_only' %}<p>Carrier: <code>{{carrier_email}}</code></p>{% endif %}</div>{% endif %}</div>
+{% endblock %}

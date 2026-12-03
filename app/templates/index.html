@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block body %}
+<div class="hero"><h1>Hotshot &amp; partial flatbed freight, priced in a minute</h1>
+<p style="max-width:720px;margin:0 0 10px">Eagle Load Board is shipper-direct and built for one niche: <b>hotshot and partial flatbed loads only</b>. Post a load for free, get an instant quote, then quote, track, proof of delivery and invoice from one screen. Vans, reefers and full truckloads belong on a general board; we leave them to the big boards on purpose.</p>
+<p class="small" style="max-width:720px;margin:0 0 16px;opacity:.85">Local prototype with fake demo data. Nothing here contacts anyone or moves money.</p>
+<a class="btn gold" href="/signup">Shipper sign-up (free)</a> &nbsp; <a class="btn ghost" href="/login">Sign in</a></div>
+<div class="grid g2"><div class="card"><h2>Why shippers use Eagle</h2>
+<ol>
+<li><b>A niche the big boards bury.</b> Hotshot and partial flatbed freight is all we do. <span class="badge ok">In prototype</span></li>
+<li><b>Free posting and instant quotes.</b> No fee to post a load; a price in about a minute. <span class="badge ok">In prototype</span></li>
+<li><b>Vetted carriers, no double brokering.</b> Every load runs on a carrier we know. Outside-carrier vetting is not built yet. <span class="badge warn">Planned</span></li>
+<li><b>Eagle's own truck as a guaranteed backup.</b> Dispatch can fall back to Eagle's truck. <span class="badge ok">In prototype</span></li>
+<li><b>One screen.</b> Quote, track, proof of delivery and invoice together. <span class="badge ok">In prototype</span></li>
+<li><b>A fair deal for carriers.</b> Fast pay and posted rates. Carrier side is not built yet. <span class="badge warn">Planned</span></li>
+<li><b>Veteran-owned.</b> Founded by a service-connected disabled veteran. <span class="small mute">(SDVOSB certification has not been filed.)</span></li>
+</ol></div>
+<div class="card"><h2>What we move</h2>
+<ul><li>Hotshot flatbed, bumper-pull or gooseneck (up to 40 ft)</li><li>Partial flatbed loads that share or need part of a deck</li><li>Step deck, but only at hotshot weight (up to {{ '{:,}'.format(hotshot_max_lbs) }} lb, placeholder limit)</li></ul>
+<p class="small mute"><b>What we politely pass on:</b> dry vans, reefers, tankers, containers and full 53 ft truckloads.</p>
+<h2 style="margin-top:18px">How it works</h2><ol><li>Shipper creates a load and gets an instant quote.</li><li>Quotes, rate cons, dispatches, invoices and payments of <b>$1,000 or more</b> wait in Jeremy's approval queue; smaller ones auto-run and are logged.</li><li>Accepted quote becomes a tender and a rate confirmation under the carrier of record (<b>{{mode}}</b>).</li><li>Dispatch scores trucks on HOS, deadhead, timing and equipment.</li></ol></div></div>
+<div class="card" style="margin-top:16px"><h2>Demo logins (password <code>{{demo_pw}}</code>)</h2>
+<p><b>Jeremy (staff / approver):</b> <code>{{staff_email}}</code> &nbsp; <b>Driver (mobile view):</b> <code>{{driver_email}}</code></p>
+{% for s in shippers %}<p style="margin:2px 0"><b>Fake shipper:</b> <code>{{s}}</code></p>{% endfor %}</div>
+{% endblock %}

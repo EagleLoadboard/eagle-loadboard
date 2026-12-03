@@ -1,0 +1,13 @@
+{% macro docs_grid(docs, kinds=('BOL','POD')) %}
+{% for kind in kinds %}<h3>{{kind}} {{ '(pickup)' if kind=='BOL' else '(delivery)' }}</h3>
+<div class="thumbs">{% for x in docs if x.doc_type==kind %}<a class="thumb" href="/files/{{x.id}}" target="_blank" style="text-decoration:none;color:inherit">
+{% if x.thumb_name %}<img src="/files/{{x.id}}/thumb" alt="{{kind}} thumbnail">{% else %}<div class="pdf">&#128196;</div>{% endif %}
+<div>{{x.filename}}</div><div class="mute">{{x.uploaded_at|dt}} &middot; {{x.uploaded_by.split(':')[0]}}</div></a>
+{% else %}<span class="mute small">None yet.</span>{% endfor %}</div>{% endfor %}
+{% endmacro %}
+{% macro map_card(id, data, tall=False) %}
+<div id="{{id}}" class="map {{ 'tall' if tall }}"></div>
+<div class="legend"><i style="background:#1b8a4b"></i>pickup <i style="background:#c0392b"></i>delivery <i style="background:#2457c5"></i>truck (mock ELD) &middot; dashed line = straight-line route</div>
+<script type="application/json" id="{{id}}-data">{{ data|tojson }}</script>
+<script>window.addEventListener('load',function(){EagleMap.init('{{id}}', JSON.parse(document.getElementById('{{id}}-data').textContent));});</script>
+{% endmacro %}

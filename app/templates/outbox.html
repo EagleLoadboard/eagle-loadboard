@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:center"><h1>Notification outbox <span class="badge">{{total}}</span></h1>
+<form method="post" action="/staff/outbox/test"><button class="ghost">Queue a test message</button></form></div>
+<div class="banner"><b>Local outbox only - nothing is sent.</b> Providers: SMS = <code>{{providers.SMS.active}}</code>, email = <code>{{providers.EMAIL.active}}</code>
+{% if providers.SMS.fell_back or providers.EMAIL.fell_back %}(a requested provider isn't installed, so the outbox is used){% endif %}.
+Messages are also appended to <code>data/outbox.log</code>. Real SMS/email providers can be plugged in later via <code>app/notifications.py</code>.</div>
+<form method="get" class="row" style="margin-bottom:12px;max-width:520px"><select name="channel" onchange="this.form.submit()"><option value="">All channels</option><option {{ 'selected' if channel=='SMS' }}>SMS</option><option {{ 'selected' if channel=='EMAIL' }}>EMAIL</option></select>
+<select name="event" onchange="this.form.submit()"><option value="">All events</option>{% for k,v in events.items() %}<option value="{{k}}" {{ 'selected' if event==k }}>{{v}}</option>{% endfor %}</select></form>
+{% for m in msgs %}<details class="msg card" style="padding:0"><summary><span class="badge {{ 'blue' if m.channel=='SMS' else '' }}">{{m.channel}}</span><b>{{ events[m.event] }}</b><span class="mute small">to {{m.to_name}} &lt;{{m.to_addr or 'n/a'}}&gt;</span><span style="flex:1"></span>
+<span class="badge {{ 'ok' if m.status=='LOGGED' else 'warn' if m.status=='SKIPPED' else 'err' }}">{{m.status}}</span><span class="small mute">{{m.ts|dt}}</span></summary>
+<pre><b>{{m.subject}}</b>
+{{m.body}}
+<span class="mute">{{m.provider}} &middot; {{m.detail}}{% if m.load_id %} &middot; <a href="/staff/loads/{{m.load_id}}">load</a>{% endif %}</span></pre></details>
+{% else %}<div class="card mute">No messages.</div>{% endfor %}
+{% endblock %}

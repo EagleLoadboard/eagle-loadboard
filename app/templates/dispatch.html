@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "_docs.html" import map_card %}{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:center"><h1>AI dispatch board</h1>
+<form method="post" action="/staff/eld/poll"><button class="ghost">Poll mock Rock ELD now</button></form></div>
+<p class="mute small">Scoring = HOS (25%) + deadhead (30%) + timing fit (25%) + equipment fit (20%). Equipment, window and HOS violations are hard blocks, never overridden. Explanations: {% if llm_on %}<span class="badge blue">LLM (key found)</span>{% else %}<span class="badge">rule-based (no LLM key in environment)</span>{% endif %}
+&middot; Assigning a load whose rate con is &ge; {{threshold|money}} (or out-of-profile) goes to the approval queue.</p>
+<div class="card"><h2>Map: booked loads and trucks</h2>{{ map_card('dmap', map_data, true) }}</div>
+<div class="grid g2">{% for f in fleet %}<div class="card"><h2>{{f.t.unit_no}} {% if f.t.is_demo %}<span class="badge warn">DEMO unit</span>{% endif %} <span class="badge {{ 'ok' if f.t.operating_mode=='LEASED_ON' else 'warn' }}">{{f.t.operating_mode}}</span></h2>
+<p class="small mute">{{f.t.description}}</p>
+<p>Now near <b>{{f.s.city}}</b> &middot; {{f.s.duty_status|replace('_',' ')|lower}} &middot; polled {{ f.s.polled_at|dt }}</p>
+{% for label,val,mx in [('Drive',f.s.drive_rem_h,11),('Shift',f.s.shift_rem_h,14),('Cycle',f.s.cycle_rem_h,70)] %}<div class="small">{{label}} remaining: <b>{{ '%.1f'|format(val) }} h</b></div><div class="bar"><i class="{{ 'low' if val/mx<0.2 else 'mid' if val/mx<0.5 else '' }}" style="width:{{ [100, (val/mx*100)]|min }}%"></i></div>{% endfor %}
+{% for j in f.jobs %}<p class="small" style="margin-bottom:0">Committed: <a href="/staff/loads/{{j.load_id}}">{{j.load_number}}</a> &rarr; {{j.dest_city}}</p>{% endfor %}
+{% if f.st.note %}<p class="small mute">Scoring starts <b>{{f.st.note}}</b></p>{% endif %}</div>{% endfor %}</div>
+<h2 style="margin-top:6px">Booked loads waiting for a truck</h2>
+{% for b in board %}{% set L=b.load %}<div class="card"><div style="display:flex;justify-content:space-between"><div>
+<b><a href="/staff/loads/{{L.id}}">{{L.load_number}}</a></b> &middot; {{L.origin_city}} &rarr; {{L.dest_city}} &middot; {{L.equipment_type|eq}} &middot; {{ '{:,}'.format(L.weight_lbs) }} lb &middot; <b>{{L.revenue_cents|money}}</b>
+{% if L.revenue_cents>=threshold or b.oop %}<span class="badge warn">dispatch will need approval{% if b.oop %} ({{b.oop|join(', ')}}){% endif %}</span>{% else %}<span class="badge ok">auto-runs (&lt; threshold)</span>{% endif %}
+<div class="small mute">{{b.shipper}} &middot; pickup {{L.pickup_start|dt}}&ndash;{{L.pickup_end|dt}} &middot; deliver by {{L.delivery_end|dt}}</div></div></div>
+{% for r in b.ranked %}<div class="cand {{ 'best' if loop.first and r.feasible else 'bad' if not r.feasible }}"><div style="display:flex;justify-content:space-between;align-items:center">
+<div><b>{{r.unit_no}}</b> {% if r.feasible %}<span class="badge ok">score {{ '%.0f'|format(r.score) }}</span>{% if loop.first %} <span class="badge gold">recommended</span>{% endif %}{% else %}<span class="badge err">blocked</span>{% endif %}
+<span class="small mute">deadhead {{ '%.0f'|format(r.deadhead_miles) }} mi &middot; ETA pickup {{ r.eta_pickup|dt }} &middot; ETA delivery {{ r.eta_delivery|dt }}</span></div>
+<form method="post" action="/staff/dispatch/assign"><input type="hidden" name="load_id" value="{{L.id}}"><input type="hidden" name="truck_id" value="{{r.truck_id}}"><button class="{{ 'ok' if r.feasible else '' }}" {{ 'disabled' if not r.feasible }}>Assign {{r.unit_no}}</button></form></div>
+{% if r.feasible %}<div class="small mute">HOS {{ '%.0f'|format(r.components.hos*100) }}% &middot; deadhead {{ '%.0f'|format(r.components.deadhead*100) }}% &middot; timing {{ '%.0f'|format(r.components.timing*100) }}% &middot; equipment {{ '%.0f'|format(r.components.equipment*100) }}%</div>
+{% else %}<div class="small" style="color:var(--err)">{{ r.fail_reasons|join(' | ') }}</div>{% endif %}</div>{% endfor %}
+<div class="expl"><b>Recommendation</b> <span class="badge blue">{{b.explanation_source}}</span><br>{{b.explanation}}</div></div>
+{% else %}<div class="card mute">No unassigned booked loads.</div>{% endfor %}
+<h2>Assignments</h2><div class="card"><table><tr><th>Load</th><th>Truck</th><th>Route</th><th>Score</th><th>Status</th><th>BT ack</th></tr>
+{% for a in assigned %}<tr><td><a href="/staff/loads/{{a.lid}}">{{a.load_number}}</a></td><td>{{a.unit_no}}</td><td>{{a.origin_city}} &rarr; {{a.dest_city}}</td><td>{{a.score}}</td><td>{{a.status}} / {{a.load_status}}</td>
+<td>{% if a.carrier_ack_required %}{% if a.carrier_ack_at %}<span class="badge ok">received</span>{% else %}<form method="post" action="/staff/assignments/{{a.id}}/ack" style="display:inline"><button class="ghost" style="padding:2px 8px">Mark BT acknowledged</button></form>{% endif %}{% else %}n/a{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="mute">None yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

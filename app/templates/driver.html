@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Eagle Driver</title>
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css"><link rel="stylesheet" href="/static/driver.css"></head><body>
+<header><div><b>EAGLE <span>DRIVER</span></b><small>{{d.name}} &middot; {{truck.unit_no}}</small></div>
+{% if staff_preview %}<a href="/staff" style="color:#fff;font-size:13px">Staff &rarr;</a>{% else %}<form method="post" action="/logout"><button>Sign out</button></form>{% endif %}</header>
+<div class="wrap">
+{% if staff_preview %}<div class="preview">Staff preview of the driver screen for {{d.name}}.</div>{% endif %}
+{% for k,m in flashes %}<div class="flash {{ 'err' if k=='err' else '' }}">{{m}}</div>{% endfor %}
+
+{% if cur %}
+<div class="card"><h2>{{ "Today's load" if is_today else "Next load" }}</h2>
+<div class="row"><h1>{{cur.load_number}}</h1><span class="badge {{ 'ok' if cur.status=='IN_TRANSIT' else 'gold' }}">{{ 'In transit' if cur.status=='IN_TRANSIT' else 'Dispatched' }}</span></div>
+<p class="small mute" style="margin:4px 0">{{cur.commodity}} &middot; {{ '{:,}'.format(cur.weight_lbs) }} lb &middot; {{cur.equipment_type|eq}}{% if cur.length_ft %} &middot; {{cur.length_ft}} ft{% endif %}</p>
+{% if cur.notes %}<p class="small" style="background:#fff4e0;padding:6px 10px;border-radius:8px">Note: {{cur.notes}}</p>{% endif %}
+<div class="stop"><small>PICKUP &middot; {{cur.pickup_start|dt}} &ndash; {{cur.pickup_end|dt}}</small><b>{{cur.origin_city}}</b>
+<div class="links"><a href="{{ osm_view(cur.origin_lat, cur.origin_lng) }}" target="_blank" rel="noopener">Map</a><a href="{{ gmaps(cur.origin_lat, cur.origin_lng) }}" target="_blank" rel="noopener">Directions</a><a href="{{ geo_uri(cur.origin_lat, cur.origin_lng) }}">Open in maps app</a></div></div>
+<div class="stop d"><small>DELIVERY &middot; {{cur.delivery_start|dt}} &ndash; {{cur.delivery_end|dt}}</small><b>{{cur.dest_city}}</b>
+<div class="links"><a href="{{ osm_view(cur.dest_lat, cur.dest_lng) }}" target="_blank" rel="noopener">Map</a><a href="{{ gmaps(cur.dest_lat, cur.dest_lng) }}" target="_blank" rel="noopener">Directions</a><a href="{{ geo_uri(cur.dest_lat, cur.dest_lng) }}">Open in maps app</a></div></div>
+<div id="dmap" class="map"></div></div>
+
+<div class="card steps"><h2>Status</h2>
+{% for st in driver_flow %}{% set i=loop.index0 %}
+ {% if st=='DELIVERED' %}
+  <button class="btn {{ 'done' if step>=i else 'ghost' }}" type="button" onclick="document.getElementById('pod-card').scrollIntoView({behavior:'smooth'})">Delivered &mdash; upload POD <span>{{ '&#10003;' if step>=i else '&#8595;' }}</span></button>
+ {% else %}
+  <form method="post" action="/driver/status"><input type="hidden" name="load_id" value="{{cur.id}}"><input type="hidden" name="status" value="{{st}}">
+  <button class="btn {{ 'done' if step>=i else 'now' if step+1==i else 'ghost' }}" {{ 'disabled' if step>=i }}>{{driver_labels[st]}} <span>{{ '&#10003;' if step>=i }}</span></button></form>
+ {% endif %}
+{% endfor %}</div>
+
+<div class="card"><h2>BOL &middot; at pickup</h2>
+<form method="post" action="/driver/loads/{{cur.id}}/documents" enctype="multipart/form-data"><input type="hidden" name="doc_type" value="BOL">
+<input type="file" name="file" accept="image/*,application/pdf" capture="environment" required><button class="btn gold">Upload BOL &amp; mark loaded</button></form>
+{% set kind='BOL' %}{% include "_docs_driver.html" %}</div>
+<div class="card" id="pod-card"><h2>POD &middot; at delivery</h2>
+<form method="post" action="/driver/loads/{{cur.id}}/documents" enctype="multipart/form-data"><input type="hidden" name="doc_type" value="POD">
+<input type="file" name="file" accept="image/*,application/pdf" capture="environment" required><button class="btn ok">Upload POD &amp; finish delivery</button></form>
+{% set kind='POD' %}{% include "_docs_driver.html" %}</div>
+{% else %}
+<div class="card"><h2>Today's load</h2><h1>No load assigned</h1><p class="mute">Nothing is dispatched to {{truck.unit_no}} right now.{% if acc_pending %} {{acc_pending}} dispatch(es) are waiting for Jeremy's approval.{% endif %}</p></div>
+{% endif %}
+
+{% if hos %}<div class="card hos"><h2>Hours of service <span class="mute" style="text-transform:none;font-weight:400">(mock ELD)</span></h2>
+<p class="small" style="margin:0 0 8px">{{ hos.duty_status|replace('_',' ')|lower }} &middot; near {{hos.city}} &middot; updated {{ hos.polled_at|dt }}</p>
+{% for label,val,mx in [('Drive',hos.drive_rem_h,11),('Shift',hos.shift_rem_h,14),('Cycle',hos.cycle_rem_h,70)] %}
+<div class="row"><span>{{label}} left</span><b>{{ '%.1f'|format(val) }} h</b></div><div class="bar"><i class="{{ 'low' if val/mx<0.2 else 'mid' if val/mx<0.5 else '' }}" style="width:{{ [100,(val/mx*100)]|min }}%"></i></div>{% endfor %}</div>{% endif %}
+
+<div class="card"><h2>Pre-trip DVIR</h2>
+{% if dvir %}<p><span class="badge {{ 'ok' if not dvir.defects else 'err' }}">{{ 'Completed - no defects' if not dvir.defects else dvir.defects ~ ' defect(s) reported' }}</span> <span class="small mute">{{ dvir.ts|dt }}</span></p>
+<details><summary class="small">File another</summary>{% include "_dvir_form.html" %}</details>
+{% else %}<p class="small mute" style="margin-top:0">Not done yet today. Mark every item OK or Defect.</p>{% include "_dvir_form.html" %}{% endif %}</div>
+
+{% if upcoming %}<div class="card"><h2>Coming up</h2>{% for l in upcoming %}<p style="margin:6px 0"><b>{{l.load_number}}</b> &middot; {{l.origin_city}} &rarr; {{l.dest_city}}<br><span class="small mute">Pickup {{l.pickup_start|dt}}</span></p>{% endfor %}</div>{% endif %}
+</div>
+{% if map_data %}<script src="/static/vendor/leaflet/leaflet.js"></script><script src="/static/map.js"></script>
+<script type="application/json" id="mapdata">{{ map_data|tojson }}</script>
+<script>EagleMap.init('dmap', JSON.parse(document.getElementById('mapdata').textContent));</script>{% endif %}
+</body></html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}<h1>Rate model</h1>
+<p class="mute">Placeholder numbers, not Eagle's real rates. Distances = haversine &times; road factor (no maps API). <b>Line haul can never fall below $2.00 per loaded mile.</b></p>
+<form method="post" action="/staff/rates"><div class="grid g2"><div class="card"><h2>Per-mile &amp; distance</h2>
+<div class="row"><div><label>Rate $/loaded mi</label><input name="rate_per_mile" type="number" step="0.01" value="{{m.rate_per_mile}}"></div><div><label>Minimum $/mi (floor &ge; 2.00)</label><input name="min_rate_per_mile" type="number" step="0.01" value="{{m.min_rate_per_mile}}"></div></div>
+<div class="row"><div><label>Road factor</label><input name="road_factor" type="number" step="0.01" value="{{m.road_factor}}"></div><div><label>Minimum charge $</label><input name="minimum_charge" type="number" step="1" value="{{m.minimum_charge}}"></div></div>
+<h3>Equipment adders ($/mi)</h3><div class="row">{% for k,v in m.equipment_adders_per_mile.items() %}<div><label>{{k}}</label><input name="adder_{{k}}" type="number" step="0.01" value="{{v}}"></div>{% endfor %}</div>
+<h3>Deadhead</h3><div class="row"><div><label>Deadhead $/mi</label><input name="deadhead_rate_per_mile" type="number" step="0.01" value="{{m.deadhead_rate_per_mile}}"></div><div><label>Free deadhead miles</label><input name="deadhead_free_miles" type="number" step="1" value="{{m.deadhead_free_miles}}"></div></div></div>
+<div class="card"><h2>Fuel surcharge &amp; costs</h2><div class="row"><div><label>Diesel price $/gal (manual)</label><input name="diesel_price" type="number" step="0.01" value="{{m.diesel_price}}"></div><div><label>Baseline price</label><input name="fsc_baseline_price" type="number" step="0.01" value="{{m.fsc_baseline_price}}"></div><div><label>MPG</label><input name="fsc_mpg" type="number" step="0.1" value="{{m.fsc_mpg}}"></div></div>
+<p class="small">Surcharge = (diesel &minus; baseline) &divide; mpg = <b>${{ '%.3f'|format(fsc) }}</b> per billable mile.</p>
+<label>Internal est. cost $/mi (margin display only)</label><input name="cost_per_mile" type="number" step="0.01" value="{{m.cost_per_mile}}">
+<h3>Accessorials ($)</h3><div class="row" style="flex-wrap:wrap">{% for code,spec in m.accessorials.items() %}<div style="min-width:45%"><label>{{spec[0]}}{% if spec[2] %} (each){% endif %}</label><input name="acc_{{code}}" type="number" step="1" value="{{spec[1]}}"></div>{% endfor %}</div></div></div>
+<button class="gold">Save rate model</button></form>
+<div class="card" style="margin-top:16px"><h2>Dispatch weights</h2><p class="small">{% for k,v in dm.weights.items() %}{{k}} {{ '%.0f'|format(v*100) }}% &middot; {% endfor %} avg speed {{dm.avg_speed_mph}} mph (edit in settings table / config.py).</p></div>
+{% endblock %}

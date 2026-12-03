@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<div class="grid g2" style="max-width:1000px">
+<div class="card"><h1>Shipper sign-up</h1><form method="post" action="/signup">
+<label>Company</label><input name="company" required><label>Your name</label><input name="name" required>
+<label>Email</label><input name="email" type="email" required><label>Password (6+ characters)</label><input name="password" type="password" required minlength="6">
+<p><button>Create account</button></p></form><p class="small mute">Demo auth only. Use fake data; nothing leaves this computer. New shippers start with credit status NEW (credit review is not built yet).</p></div>
+<div class="card"><h2>Before you sign up: our niche</h2>
+<p><b>Eagle moves hotshot and partial flatbed loads only.</b> Posting is free and quotes are instant.</p>
+<ul><li>Hotshot flatbed, bumper-pull or gooseneck</li><li>Partial flatbed loads</li><li>Step deck at hotshot weight (up to {{ '{:,}'.format(hotshot_max_lbs) }} lb, placeholder limit)</li></ul>
+<p class="small mute">Dry vans, reefers, tankers and full truckloads are not a fit, and we will say so up front rather than quote a load we can't cover.</p>
+<p class="small mute">Veteran-owned. SDVOSB certification has not been filed.</p></div></div>
+{% endblock %}

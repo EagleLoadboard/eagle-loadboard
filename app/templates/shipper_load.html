@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_docs.html" import docs_grid, map_card %}{% from "_quote_card.html" import quote_card %}{% from "_load_summary.html" import summary %}{% block body %}
+<h1>{{L.load_number}} <span class="badge {{ 'ok' if step>=2 else 'warn' }}">{{L.status|status}}</span></h1>
+<div class="card"><div class="steps">{% for s in steps %}<div class="{{ 'done' if loop.index0<step else 'now' if loop.index0==step else '' }}">{{s}}</div>{% endfor %}</div></div>
+<div class="grid g2"><div class="card"><h2>Load details</h2>{{ summary(L) }}</div>
+<div class="card"><h2>Quote</h2>
+{% if quote %}
+ {% if quote.status=='PENDING_APPROVAL' %}<div class="warnbox">Your quote is <b>{{quote.total_cents|money}}</b> and is being reviewed by Eagle (all quotes of $1,000 or more are manually approved). You'll see it here as soon as it's released.</div>
+ {% elif quote.status=='OFFERED' %}{{ quote_card(quote) }}
+  <form method="post" action="/shipper/quotes/{{quote.id}}/accept" style="display:inline"><button class="ok">Accept quote</button></form>
+  <form method="post" action="/shipper/quotes/{{quote.id}}/decline" style="display:inline"><button class="ghost">Decline</button></form>
+ {% elif quote.status=='ACCEPTED' %}{{ quote_card(quote) }}<span class="badge ok">Accepted</span>
+ {% elif quote.status=='DECLINED' %}{{ quote_card(quote) }}<span class="badge err">You declined this quote</span>
+  <form method="post" action="/shipper/loads/{{L.id}}/requote" style="display:inline"><button class="ghost">Get a new quote</button></form>
+ {% elif quote.status=='REJECTED' %}<div class="warnbox">Eagle wasn't able to approve this quote.
+  <form method="post" action="/shipper/loads/{{L.id}}/requote"><button class="ghost" style="margin-top:6px">Get a new quote</button></form></div>
+ {% else %}<p>Quote {{quote.status}}.</p>{% endif %}
+{% endif %}</div></div>
+<div class="grid g2"><div class="card"><h2>Route</h2>{{ map_card('lmap', map_data) }}</div>
+<div class="card"><h2>Documents</h2>{{ docs_grid(docs) }}</div></div>
+<div class="grid g2">
+<div class="card"><h2>Booking</h2>{% if tender %}<dl class="kv"><dt>Tender</dt><dd>#{{tender.id}} &middot; {{tender.total_cents|money}} &middot; {{tender.status}}</dd>
+<dt>Carrier of record</dt><dd>{{carrier.legal_name if carrier else '-'}}</dd>{% if rc %}<dt>Rate confirmation</dt><dd>{{rc.rc_number}} &middot; {% if rc.status=='ISSUED' %}<a href="/shipper/ratecons/{{rc.id}}.pdf">PDF</a> &middot; <a href="/shipper/ratecons/{{rc.id}}.html">HTML</a>{% else %}{{rc.status|replace('_',' ')|lower}}{% endif %}</dd>{% endif %}
+{% if assign %}<dt>Truck</dt><dd>{{assign.unit_no}}</dd>{% endif %}{% if invoice %}<dt>Invoice</dt><dd>{{invoice.invoice_no}} &middot; {{invoice.total_cents|money}} &middot; {{invoice.status}}</dd>{% endif %}</dl>
+{% else %}<p class="mute">Accept the quote to book this load.</p>{% endif %}</div>
+<div class="card"><h2>Status history</h2><table>{% for e in events %}<tr><td class="nowrap small">{{e.ts|dt}}</td><td>{{e.label}}</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

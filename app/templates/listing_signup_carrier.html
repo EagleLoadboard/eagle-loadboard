@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Carrier sign-up | Eagle Load Board{% endblock %}{% block body %}
+<div class="grid g2" style="max-width:1050px"><div class="card"><h1>Carrier sign-up</h1>
+{% if error %}<div class="flash err">{{error}}</div>{% endif %}
+<form method="post" action="/carrier/signup">
+<label>Company name</label><input name="company" required value="{{form.company or ''}}">
+<div class="row"><div><label>USDOT number</label><input name="usdot" required inputmode="numeric" value="{{form.usdot or ''}}"></div>
+<div><label>MC number (optional)</label><input name="mc" value="{{form.mc or ''}}"></div></div>
+<label>Equipment</label><div class="inline">{% for k,v in equipment_types.items() %}<label><input type="checkbox" name="equipment" value="{{k}}" {{ 'checked' if k in picked }}>{{v}}</label>{% endfor %}</div>
+<label>Home base (city, state)</label><input name="home_base" required placeholder="Colorado Springs, CO" value="{{form.home_base or ''}}">
+<div class="row"><div><label>Contact name</label><input name="contact_name" required value="{{form.contact_name or ''}}"></div>
+<div><label>Phone</label><input name="phone" required value="{{form.phone or ''}}"></div></div>
+<label>Email</label><input name="email" type="email" required value="{{form.email or ''}}">
+<label>Password (8+ characters)</label><input name="password" type="password" required minlength="8">
+<p><button>Create carrier account</button> &nbsp; <a href="/login">Sign in</a></p></form></div>
+<div class="card"><h2>How the board works for carriers</h2><div class="notice">{{ listing_notice }}</div>
+<ul><li>See every open hotshot and partial flatbed load, with the shipper's direct phone and email.</li>
+<li>Call or email the shipper yourself. You agree the rate and terms with them and invoice them directly.</li>
+<li>Eagle takes no cut of the freight and is not party to the deal.</li></ul>
+<p class="small mute">You are responsible for your own operating authority, insurance and compliance. Shippers are told to check your USDOT/MC on FMCSA before booking.</p></div></div>
+{% endblock %}

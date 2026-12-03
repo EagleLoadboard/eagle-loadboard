@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Post a load | Eagle Load Board{% endblock %}{% block body %}
+<h1>Post a hotshot or partial flatbed load</h1><div class="notice">{{ listing_notice }} Carriers will contact you at the details below.</div>
+{% if error %}<div class="flash err">{{error}}</div>{% endif %}
+<form method="post" action="/shipper/listings/new"><div class="grid g2"><div class="card"><h2>The load</h2>
+<div class="row"><div><label>Pickup city</label><input name="origin" required placeholder="Colorado Springs, CO" value="{{form.origin or ''}}"></div><div><label>Delivery city</label><input name="destination" required placeholder="Denver, CO" value="{{form.destination or ''}}"></div></div>
+<label>Equipment</label><select name="equipment_type" required>{% for k,v in equipment_types.items() %}<option value="{{k}}" {{ 'selected' if form.equipment_type==k }}>{{v}}</option>{% endfor %}<option value="other" {{ 'selected' if form.equipment_type=='other' }}>{{ other_equipment }}</option></select>
+<div class="row"><div><label>Pickup date</label><input type="date" name="pickup_date" required value="{{form.pickup_date or ''}}"></div><div><label>Delivery date (optional)</label><input type="date" name="delivery_date" value="{{form.delivery_date or ''}}"></div></div>
+<label>Commodity</label><input name="commodity" required value="{{form.commodity or ''}}">
+<div class="row"><div><label>Weight (lb)</label><input name="weight_lbs" required inputmode="numeric" value="{{form.weight_lbs or ''}}"></div><div><label>Deck length needed (ft)</label><input name="length_ft" inputmode="decimal" value="{{form.length_ft or ''}}"></div></div>
+<div class="inline"><label><input type="checkbox" name="tarp" value="1" {{ 'checked' if form.tarp }}>Tarp required</label><label><input type="checkbox" name="hazmat" value="1" {{ 'checked' if form.hazmat }}>Hazmat</label></div>
+<label>Notes for carriers</label><textarea name="notes" rows="3">{{form.notes or ''}}</textarea></div>
+<div class="card"><h2>Your direct contact</h2>
+<label>Contact name</label><input name="contact_name" required value="{{form.contact_name or ''}}">
+<label>Phone</label><input name="contact_phone" required value="{{form.contact_phone or ''}}">
+<label>Email</label><input name="contact_email" type="email" required value="{{form.contact_email or ''}}">
+<h2 style="margin-top:16px">Target rate (optional)</h2>
+<div class="row"><div><label>Amount ($)</label><input name="target_rate" inputmode="decimal" value="{{form.target_rate or ''}}"></div><div><label>Basis</label><select name="rate_basis">{% for k,v in rate_bases.items() %}<option value="{{k}}" {{ 'selected' if form.rate_basis==k }}>{{v}}</option>{% endfor %}</select></div></div>
+<p class="small mute">Your own number, shown to carriers as-is. Eagle doesn't set, negotiate or collect rates. You and the carrier settle directly.</p>
+<p><button class="ok">Post load</button></p></div></div></form>
+{% endblock %}

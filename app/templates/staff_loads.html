@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block body %}<h1>All loads</h1><div class="card"><table><tr><th>Load</th><th>Shipper</th><th>Route</th><th>Pickup</th><th>Equipment</th><th class="r">Quote</th><th>Status</th></tr>
+{% for l in loads %}<tr><td><a href="/staff/loads/{{l.id}}">{{l.load_number}}</a></td><td>{{l.shipper}}</td><td>{{l.origin_city}} &rarr; {{l.dest_city}}</td><td>{{l.pickup_start|dt}}</td><td>{{l.equipment_type|eq}}</td><td class="r">{{l.revenue_cents|money}}</td><td>{{l.status|status}}</td></tr>{% endfor %}</table></div>{% endblock %}

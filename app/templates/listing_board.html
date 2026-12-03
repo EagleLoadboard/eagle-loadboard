@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Load board | Eagle{% endblock %}{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:center"><h1>Open hotshot &amp; partial flatbed loads <span class="badge">{{ items|length }}</span></h1>
+{% if prof %}<span class="small mute">{{prof.company}} &middot; USDOT {{prof.usdot}}{% if prof.mc %} &middot; MC {{prof.mc}}{% endif %} &middot; {{prof.home_base}}</span>{% endif %}</div>
+<div class="notice">{{ listing_notice }} Call or email the shipper below to talk rate and book. Eagle is not party to the deal.</div>
+<form method="get" class="row card" style="align-items:end"><div><label>Equipment</label><select name="equipment"><option value="">All</option>{% for k,v in equipment_types.items() %}<option value="{{k}}" {{ 'selected' if f.equipment==k }}>{{v}}</option>{% endfor %}</select></div>
+<div><label>Origin contains</label><input name="origin" value="{{f.origin}}"></div><div><label>Destination contains</label><input name="destination" value="{{f.destination}}"></div><div style="flex:0"><button>Filter</button></div></form>
+<div class="card">{% if items %}<table><tr><th>Lane</th><th>Equipment</th><th>Pickup</th><th>Load</th><th>Rate</th><th>Shipper &amp; direct contact</th></tr>
+{% for L in items %}<tr><td class="lane"><a href="/board/{{L.id}}">{{L.origin}} &rarr; {{L.destination}}</a><div class="small mute">{{L.ref}}</div></td>
+<td>{{L.equipment_type|eq}}{% if L.tarp %} <span class="pill">tarp</span>{% endif %}{% if L.hazmat %} <span class="pill">hazmat</span>{% endif %}</td>
+<td>{{L.pickup_date}}{% if L.delivery_date %}<div class="small mute">deliver {{L.delivery_date}}</div>{% endif %}</td>
+<td>{{L.commodity}}<div class="small mute">{{ '{:,}'.format(L.weight_lbs) }} lb{% if L.length_ft %} &middot; {{ '%g'|format(L.length_ft) }} ft{% endif %}</div></td>
+<td>{% include "_rate.html" %}</td>
+<td class="contact"><b>{{L.company}}</b><div>{{L.contact_name}}</div><div><a href="tel:{{L.contact_phone}}">{{L.contact_phone}}</a></div><div><a href="mailto:{{L.contact_email}}?subject={{ ('Eagle board ' ~ L.ref ~ ': ' ~ L.origin ~ ' to ' ~ L.destination)|urlencode }}">{{L.contact_email}}</a></div></td></tr>{% endfor %}</table>
+{% else %}<p class="mute">No open loads match. Check back soon.</p>{% endif %}</div>
+{% endblock %}

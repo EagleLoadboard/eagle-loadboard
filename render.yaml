@@ -1,0 +1,43 @@
+# Render Blueprint for the Eagle Load Board (listing-only public launch).
+# NOT DEPLOYED. Needs Jeremy's OK + a Render account before anything is created.
+# Cost at today's pricing: Starter web service $7/mo + 1 GB persistent disk $0.25/mo (Hobby workspace $0).
+services:
+  - type: web
+    name: eagle-loadboard
+    runtime: docker
+    plan: starter            # 0.5 CPU / 512 MB. Free plan can't attach a disk and sleeps when idle.
+    region: oregon
+    autoDeploy: false
+    healthCheckPath: /healthz
+    numInstances: 1          # SQLite on one disk = one instance
+    disk:
+      name: eagle-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: BOARD_MODE
+        value: listing_only
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:////var/data/eagle.db
+      - key: EAGLE_UPLOAD_DIR
+        value: /var/data/uploads
+      - key: SEED_DEMO
+        value: "0"
+      - key: PUBLIC_BASE_URL          # e.g. https://eaglehotshotloads.com once the domain is approved
+        sync: false
+      - key: ADMIN_EMAIL              # Jeremy's staff login, created on first boot
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: EAGLE_EMAIL_PROVIDER     # outbox = log only. Set to resend (or smtp) only after Jeremy OKs real email.
+        value: outbox
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM               # e.g. "Eagle Load Board <loads@yourdomain.com>"
+        sync: false
+      - key: SMTP_HOST
+        sync: false

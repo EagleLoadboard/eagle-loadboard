@@ -1,0 +1,1 @@
+{% if L.target_rate_cents %}{{ L.target_rate_cents|money }}{% if L.rate_basis=='per_mile' %}/mi{% endif %} <span class="small mute">shipper's target</span>{% else %}<span class="mute">Call shipper</span>{% endif %}

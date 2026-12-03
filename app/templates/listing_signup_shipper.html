@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Shipper sign-up | Eagle Load Board{% endblock %}{% block body %}
+<div class="grid g2" style="max-width:1000px"><div class="card"><h1>Shipper sign-up (free)</h1>
+{% if error %}<div class="flash err">{{error}}</div>{% endif %}
+<form method="post" action="/signup">
+<label>Company</label><input name="company" required value="{{form.company or ''}}"><label>Your name</label><input name="name" required value="{{form.name or ''}}">
+<label>Email</label><input name="email" type="email" required value="{{form.email or ''}}"><label>Direct phone (carriers will call this)</label><input name="phone" required value="{{form.phone or ''}}">
+<label>Password (8+ characters)</label><input name="password" type="password" required minlength="8">
+<p><button>Create account</button> &nbsp; <a href="/login">Already have one? Sign in</a></p></form></div>
+<div class="card"><h2>Before you post</h2><div class="notice">{{ listing_notice }}</div>
+<p>You post the load with your own contact details. Registered carriers call or email you, and you pick the carrier, agree the rate and pay them directly. Eagle never sits in the middle of the money.</p>
+<p><b>Loads we list:</b> hotshot flatbed, gooseneck up to 40 ft, partial flatbed, and step deck up to {{ '{:,}'.format(hotshot_max_lbs) }} lb.</p>
+<p class="small mute">Carriers on the board self-report their USDOT/MC. Check their authority and insurance on FMCSA (safer.fmcsa.dot.gov) before you tender.</p></div></div>
+{% endblock %}

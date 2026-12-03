@@ -1,0 +1,2 @@
+<div class="thumbs">{% for x in docs if x.doc_type==kind %}<a href="/files/{{x.id}}" target="_blank" class="thumb" style="text-decoration:none;color:inherit">
+{% if x.thumb_name %}<img src="/files/{{x.id}}/thumb" alt="{{kind}}">{% else %}<div class="pdf">&#128196;</div>{% endif %}{{x.uploaded_at|dt}}</a>{% endfor %}</div>

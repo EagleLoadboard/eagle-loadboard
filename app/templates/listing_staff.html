@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>Board admin (listing-only mode)</h1>
+<div class="notice">{{ listing_notice }} Admin can only moderate (take down a listing, suspend a carrier). There is no quoting, booking, dispatch or invoicing in this mode.</div>
+<div class="grid g5"><div class="stat"><b>{{stats.open}}</b><span>Open loads</span></div><div class="stat"><b>{{stats.total}}</b><span>Loads posted</span></div><div class="stat"><b>{{stats.shippers}}</b><span>Shippers</span></div><div class="stat"><b>{{stats.carriers}}</b><span>Carriers</span></div><div class="stat"><b>{{stats.views}}</b><span>Contact views</span></div></div>
+<div class="card" style="margin-top:16px"><h2>Listings</h2><table><tr><th>Ref</th><th>Lane</th><th>Shipper</th><th>Pickup</th><th>Status</th><th></th></tr>
+{% for L in listings %}<tr><td>{{L.ref}}{% if L.is_demo %} <span class="badge warn">demo</span>{% endif %}</td><td>{{L.origin}} &rarr; {{L.destination}}</td><td>{{L.company}}<div class="small mute">{{L.contact_email}}</div></td><td>{{L.pickup_date}}</td><td>{{statuses[L.status]}}</td>
+<td>{% if L.status=='OPEN' %}<form method="post" action="/staff/listings/{{L.id}}/status"><button name="status" value="CLOSED" class="ghost">Take down</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Carriers</h2><table><tr><th>Company</th><th>USDOT / MC</th><th>Equipment</th><th>Home base</th><th>Contact</th><th>Status</th><th></th></tr>
+{% for p in carriers %}<tr><td>{{p.company}}</td><td>{{p.usdot}} / {{p.mc or '-'}} <a class="small" href="https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type=queryCarrierSnapshot&query_param=USDOT&query_string={{p.usdot}}" rel="noopener" target="_blank">SAFER</a></td>
+<td>{% for e in p.equipment_json|fromjson %}<span class="pill">{{e|eq}}</span>{% endfor %}</td><td>{{p.home_base}}</td><td>{{p.contact_name}}<div class="small mute">{{p.phone}} &middot; {{p.email}}</div></td><td>{{p.status}}</td>
+<td><form method="post" action="/staff/listings/carriers/{{p.id}}/status">{% if p.status=='ACTIVE' %}<button name="status" value="SUSPENDED" class="ghost">Suspend</button>{% else %}<button name="status" value="ACTIVE" class="ghost">Re-activate</button>{% endif %}</form></td></tr>{% endfor %}</table></div>
+{% endblock %}

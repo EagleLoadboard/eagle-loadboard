@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block body %}
+<h1>Operations dashboard</h1>
+<div class="grid g5" style="margin-bottom:16px">
+<div class="stat"><b>{{stats.pending}}</b><span>waiting for Jeremy</span></div><div class="stat"><b>{{stats.open}}</b><span>open loads</span></div>
+<div class="stat"><b>{{stats.booked}}</b><span>booked, unassigned</span></div><div class="stat"><b>{{stats.moving}}</b><span>dispatched / in transit</span></div>
+<div class="stat"><b>{{stats.auto}}</b><span>auto-run actions logged</span></div></div>
+<div class="grid g2"><div class="card"><h2>Operating mode</h2>
+<p><span class="badge {{ 'ok' if mode=='LEASED_ON' else 'warn' }}">{{mode}}</span>
+{% if mode=='LEASED_ON' %} Big Transport is carrier of record. Rate cons and invoices are issued under <b>{{bt.legal_name}}</b> (USDOT/MC: {{bt.usdot or 'not entered'}} / {{bt.mc or 'not entered'}}).
+{% else %} Eagle is carrier of record. Authority status: <b>{{eagle.authority_status}}</b>.{% endif %}</p>
+<form method="post" action="/staff/mode" style="display:inline-flex;gap:8px">
+<button name="mode" value="LEASED_ON" class="{{ '' if mode=='LEASED_ON' else 'ghost' }}">LEASED_ON</button>
+<button name="mode" value="OWN_AUTHORITY" class="{{ '' if mode=='OWN_AUTHORITY' else 'ghost' }}">OWN_AUTHORITY</button></form>
+<p class="small mute">Switching changes the carrier of record for <b>new</b> tenders only (always a human decision, logged). Eagle's own authority is not granted yet, so rate cons issued in that mode are stamped TEST ONLY.</p>
+<form method="post" action="/staff/settings/bt-authority"><label class="inline"><input type="checkbox" onchange="this.form.on.value=this.checked?1:0;this.form.submit()" {{ 'checked' if bt_auth }}> Big Transport written authority for Eagle to issue rate cons is on file</label><input type="hidden" name="on" value="{{ 1 if bt_auth else 0 }}"></form></div>
+<div class="card"><h2>Approval policy</h2><table><tr><th>Scope</th><th>Needs approval at</th></tr>{% for s,p in pol.items() %}<tr><td>{{s}}</td><td>&ge; {{ p.threshold_cents|money }}</td></tr>{% endfor %}</table>
+<p class="small">Audit chain: {% if chain[0] %}<span class="badge ok">intact &middot; {{chain[1]}} entries</span>{% else %}<span class="badge err">BROKEN at #{{chain[2]}}</span>{% endif %}</p></div></div>
+<div class="card"><h2>Waiting for Jeremy</h2>{% if pend %}<table>{% for r in pend %}<tr><td><span class="badge blue">{{r.kind}}</span></td><td>{{r.summary}}</td><td class="r nowrap">{{r.amount_cents|money}}</td></tr>{% endfor %}</table><p><a class="btn" href="/staff/approvals">Open approval queue</a></p>{% else %}<p class="mute">Nothing pending.</p>{% endif %}</div>
+<div class="card"><h2>Latest loads</h2><table><tr><th>Load</th><th>Shipper</th><th>Route</th><th class="r">Revenue</th><th>Status</th></tr>
+{% for l in loads %}<tr><td><a href="/staff/loads/{{l.id}}">{{l.load_number}}</a></td><td>{{l.shipper}}</td><td>{{l.origin_city}} &rarr; {{l.dest_city}}</td><td class="r">{{l.revenue_cents|money}}</td><td>{{l.status|status}}</td></tr>{% endfor %}</table></div>
+{% endblock %}

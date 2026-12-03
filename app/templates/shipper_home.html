@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:center"><h1>{{ shipper.legal_name }}</h1><a class="btn gold" href="/shipper/loads/new">+ New load</a></div>
+<div class="card"><table><tr><th>Load</th><th>Route</th><th>Pickup</th><th>Equipment</th><th>Status</th></tr>
+{% for l in loads %}<tr><td><a href="/shipper/loads/{{l.id}}">{{l.load_number}}</a></td><td>{{l.origin_city}} &rarr; {{l.dest_city}}</td><td>{{l.pickup_start|dt}}</td><td>{{l.equipment_type|eq}}</td>
+<td><span class="badge {{ 'ok' if l.status in ['BOOKED','DISPATCHED','IN_TRANSIT','DELIVERED','INVOICED','PAID'] else 'warn' if 'PENDING' in l.status or l.status=='QUOTE_OFFERED' else 'err' if l.status in ['QUOTE_DECLINED','QUOTE_REJECTED','CANCELLED'] else '' }}">{{l.status|status}}</span></td></tr>
+{% else %}<tr><td colspan="5" class="mute">No loads yet. Create your first load to get an instant quote.</td></tr>{% endfor %}</table></div>
+{% endblock %}

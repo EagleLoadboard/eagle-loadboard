@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:center"><h1>My posted loads</h1><a class="btn gold" href="/shipper/listings/new">Post a load</a></div>
+<div class="notice">{{ listing_notice }} Carriers contact you directly. Mark a load <b>Covered</b> once you've booked a truck so it leaves the board.</div>
+<div class="card">{% if listings %}<table><tr><th>Ref</th><th>Lane</th><th>Equipment</th><th>Pickup</th><th>Target rate</th><th class="r">Carriers who opened it</th><th>Status</th><th></th></tr>
+{% for L in listings %}<tr><td>{{L.ref}}</td><td class="lane">{{L.origin}} &rarr; {{L.destination}}</td><td>{{L.equipment_type|eq}}</td><td>{{L.pickup_date}}</td><td>{% include "_rate.html" %}</td>
+<td class="r">{{ views.get(L.id, 0) }}</td><td><span class="badge {{ 'ok' if L.status=='OPEN' else '' }}">{{ statuses[L.status] }}</span></td>
+<td><form method="post" action="/shipper/listings/{{L.id}}/status" style="display:flex;gap:4px">{% if L.status=='OPEN' %}<button name="status" value="COVERED" class="ok">Covered</button><button name="status" value="CLOSED" class="ghost">Close</button>{% else %}<button name="status" value="OPEN" class="ghost">Re-open</button>{% endif %}</form></td></tr>{% endfor %}</table>
+{% else %}<p class="mute">No loads yet. <a href="/shipper/listings/new">Post your first load</a>.</p>{% endif %}</div>
+{% endblock %}

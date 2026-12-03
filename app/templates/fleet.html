@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:center"><h1>Fleet &amp; mock Rock ELD</h1><form method="post" action="/staff/eld/poll"><button>Poll now</button></form></div>
+<p class="mute small">Adapter: <code>mock-rock-eld</code>, polled every {{poll_s}} s in the background. The real Rock ELD Open API (X-Api-Key, polled, no webhooks) would plug in behind the same adapter interface. All values below are fake and editable for demos.</p>
+<datalist id="cities">{% for c in cities %}<option value="{{c}}">{% endfor %}</datalist>
+{% for f in fleet %}<div class="card"><h2>{{f.t.unit_no}} {% if f.t.is_demo %}<span class="badge warn">DEMO</span>{% endif %} <span class="badge">{{f.t.operating_mode}}</span></h2>
+<div class="grid g2"><div><dl class="kv"><dt>Rig</dt><dd>{{f.t.description}}</dd><dt>Supports</dt><dd>{{ f.eq|join(', ') }}</dd><dt>Deck / capacity</dt><dd>{{f.t.deck_length_ft|int}} ft / {{ '{:,}'.format(f.t.capacity_lbs) }} lb</dd><dt>Driver</dt><dd>{{f.drv.name if f.drv else '-'}}</dd><dt>ELD vehicle id</dt><dd>{{f.t.eld_vehicle_id}}</dd></dl>
+{% if f.t.notes %}<p class="small warnbox">{{f.t.notes}}</p>{% endif %}
+<h3>Pre-trip DVIRs</h3>{% for v in f.dvirs %}<p class="small" style="margin:2px 0"><span class="badge {{ 'ok' if not v.defects else 'err' }}">{{ 'OK' if not v.defects else v.defects ~ ' defect(s)' }}</span> {{v.ts|dt}} {{v.notes or ''}}</p>{% else %}<p class="small mute">None filed.</p>{% endfor %}
+<h3>Latest pings</h3><table>{% for p in f.pings %}<tr><td class="small">{{p.ts|dt}}</td><td class="small">{{ '%.4f'|format(p.lat) }}, {{ '%.4f'|format(p.lng) }}</td><td class="small">{{p.source}}</td></tr>{% endfor %}</table></div>
+<div><h3>Mock ELD state (demo control)</h3><p class="small">Now: <b>{{f.s.city}}</b> &middot; drive {{ '%.1f'|format(f.s.drive_rem_h) }} h &middot; shift {{ '%.1f'|format(f.s.shift_rem_h) }} h &middot; cycle {{ '%.1f'|format(f.s.cycle_rem_h) }} h &middot; {{f.s.duty_status}}</p>
+<form method="post" action="/staff/eld/mock/{{f.t.id}}"><label>Location</label><input name="city" list="cities" placeholder="{{f.s.city}}">
+<div class="row"><div><label>Drive left (h)</label><input name="drive" type="number" step="0.5" min="0" max="11" value="{{f.s.drive_rem_h}}"></div><div><label>Shift left (h)</label><input name="shift" type="number" step="0.5" min="0" max="14" value="{{f.s.shift_rem_h}}"></div><div><label>Cycle left (h)</label><input name="cycle" type="number" step="0.5" min="0" max="70" value="{{f.s.cycle_rem_h}}"></div></div>
+<label>Duty status</label><select name="duty"><option value="">(keep)</option><option>OFF_DUTY</option><option>ON_DUTY_NOT_DRIVING</option><option>DRIVING</option><option>SLEEPER</option></select>
+<p><button class="ghost">Set &amp; re-poll</button></p></form></div></div></div>{% endfor %}
+{% endblock %}

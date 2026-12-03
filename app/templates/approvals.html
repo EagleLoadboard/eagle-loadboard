@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<h1>Approval queue <span class="badge err">{{pending|length}} pending</span></h1>
+<p class="mute">Anything at or above the threshold waits here. Nothing executes until you approve; requests expire after 48 h and never auto-approve.</p>
+{% for r in pending %}<div class="card"><div style="display:flex;justify-content:space-between;gap:20px"><div>
+<span class="badge blue">{{r.kind}}</span> <b style="font-size:16px">{{r.amount_cents|money}}</b> {% if r.load_id %}&middot; <a href="/staff/loads/{{r.load_id}}">view load</a>{% endif %}
+<p style="margin:6px 0">{{r.summary}}</p><p class="small mute">Why it's here: {{r.hitl_reasons}} &middot; proposed by {{r.proposed_by}} &middot; {{r.created_at|dt}} &middot; expires {{r.expires_at|dt}}</p></div>
+<form method="post" style="min-width:300px"><input name="reason" placeholder="Reason (optional)"><div style="margin-top:8px;display:flex;gap:8px">
+<button class="ok" formaction="/staff/approvals/{{r.id}}/approve">Approve</button><button class="err" formaction="/staff/approvals/{{r.id}}/reject">Reject</button></div></form></div></div>
+{% else %}<div class="card mute">Nothing waiting. Inbox zero.</div>{% endfor %}
+<div class="card"><h2>Policy thresholds</h2><table><tr><th>Scope</th><th>Current</th><th>Change (logged; the AI can't change this)</th></tr>
+{% for s,p in pol.items() %}<tr><td>{{s}}</td><td>&ge; {{p.threshold_cents|money}} <span class="small mute">set by {{p.set_by}}</span></td><td><form method="post" action="/staff/policy" style="display:flex;gap:8px"><input type="hidden" name="scope" value="{{s}}"><input name="threshold" type="number" step="0.01" min="1" value="{{ '%.2f'|format(p.threshold_cents/100) }}" style="width:130px"><button class="ghost">Set</button></form></td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Recently decided</h2><table><tr><th>#</th><th>Kind</th><th>Summary</th><th class="r">Amount</th><th>Result</th><th>By</th></tr>
+{% for r in done %}<tr><td>{{r.id}}</td><td>{{r.kind}}</td><td>{{r.summary}}</td><td class="r">{{r.amount_cents|money}}</td><td><span class="badge {{ 'ok' if r.status=='APPROVED' else 'err' }}">{{r.status}}</span></td><td class="small">{{r.decided_by}}</td></tr>{% endfor %}</table></div>
+{% endblock %}

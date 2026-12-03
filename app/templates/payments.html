@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}<h1>Invoices &amp; payments</h1>
+<div class="grid g2"><div class="card"><h2>Record a payment</h2><p class="small mute">Prototype only: nothing moves real money. &ge; $1,000 waits for approval.</p>
+<form method="post" action="/staff/payments"><div class="row"><div><label>Direction</label><select name="direction"><option value="IN">IN (received)</option><option value="OUT">OUT (paid)</option></select></div><div><label>Amount $</label><input name="amount" type="number" step="0.01" min="0.01" required></div></div>
+<label>Counterparty</label><input name="counterparty" required placeholder="Fake Fuel Co (DEMO)"><div class="row"><div><label>Method</label><select name="method"><option>ACH</option><option>Card</option><option>Check</option></select></div>
+<div><label>Invoice (optional)</label><select name="invoice_id"><option value="">-</option>{% for i in invoices if i.status=='ISSUED' %}<option value="{{i.id}}">{{i.invoice_no}} ({{i.total_cents|money}})</option>{% endfor %}</select></div></div>
+<label>Memo</label><input name="memo"><p><button>Record</button></p></form></div>
+<div class="card"><h2>Invoices</h2><table><tr><th>Invoice</th><th>Bill to</th><th class="r">Total</th><th class="r">Exp. settlement</th><th>Status</th></tr>
+{% for i in invoices %}<tr><td>{{i.invoice_no}}</td><td class="small">{{i.bill_to}}</td><td class="r">{{i.total_cents|money}}</td><td class="r">{{ i.settlement_expected_cents|money if i.settlement_expected_cents else '-' }}</td><td><span class="badge">{{i.status}}</span>{% if i.auto_approved %} <span class="badge ok">auto</span>{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="mute">None.</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h2>Payments</h2><table><tr><th>#</th><th>Dir</th><th>Counterparty</th><th>Memo</th><th class="r">Amount</th><th>Status</th></tr>
+{% for p in payments %}<tr><td>{{p.id}}</td><td>{{p.direction}}</td><td>{{p.counterparty}}</td><td class="small">{{p.memo}}</td><td class="r">{{p.amount_cents|money}}</td><td><span class="badge {{ 'ok' if p.status=='COMPLETED' else 'warn' if 'PENDING' in p.status else 'err' }}">{{p.status}}</span>{% if p.auto_approved %} <span class="badge ok">auto</span>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

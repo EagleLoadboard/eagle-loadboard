@@ -1,0 +1,11 @@
+{% macro quote_card(q, staff=False) %}
+<table><tr><th>Charge</th><th>Basis</th><th class="r">Amount</th></tr>
+<tr><td>Line haul</td><td>{{ '%.0f'|format(q.b.miles_loaded) }} mi @ ${{ '%.2f'|format(q.b.rate_per_mile) }}/mi{% if q.b.rate_floor_applied %} (floor){% endif %}</td><td class="r">${{ '{:,.2f}'.format(q.b.line_haul) }}</td></tr>
+{% if q.b.deadhead %}<tr><td>Deadhead</td><td>{{ '%.0f'|format(q.b.miles_deadhead_billable) }} billable mi</td><td class="r">${{ '{:,.2f}'.format(q.b.deadhead) }}</td></tr>{% endif %}
+<tr><td>Fuel surcharge</td><td>${{ '%.3f'|format(q.b.fuel_surcharge_per_mile) }}/mi</td><td class="r">${{ '{:,.2f}'.format(q.b.fuel_surcharge) }}</td></tr>
+{% for a in q.b.accessorials %}<tr><td>{{a.label}}</td><td></td><td class="r">${{ '{:,.2f}'.format(a.amount) }}</td></tr>{% endfor %}
+{% if q.b.minimum_applied %}<tr><td>Minimum charge adjustment</td><td>min ${{ '%.0f'|format(q.b.minimum_charge) }}</td><td class="r">${{ '{:,.2f}'.format(q.b.total - q.b.subtotal) }}</td></tr>{% endif %}
+<tr class="tot"><td colspan="2">Total</td><td class="r">{{ q.total_cents|money }}</td></tr></table>
+<p class="small mute">{{ '%.0f'|format(q.b.miles_loaded) }} loaded miles ({{ 'OSRM road routing' if q.b.distance_source=='osrm' else 'haversine x road factor' if q.b.distance_source=='haversine' else 'mixed: OSRM + haversine' }}) &middot; ${{ q.b.all_in_per_loaded_mile }}/loaded mi all-in &middot; valid until {{ q.valid_until|dt }}</p>
+{% if staff %}<p class="small"><b>Internal:</b> est. cost {{ q.est_cost_cents|money }} &middot; margin {{ q.margin_pct }}% &middot; deadhead {{ '%.0f'|format(q.b.miles_deadhead) }} mi total</p>{% endif %}
+{% endmacro %}
